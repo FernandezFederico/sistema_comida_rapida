@@ -1,0 +1,30 @@
+# Dependencias Node
+node_modules/
+
+# Variables de entorno (nunca subir contraseñas)
+.env
+
+# Compilación Java
+build/
+dist/
+out/
+*.class
+
+# Android / Gradle
+.gradle/
+*.apk
+*.aab
+local.properties
+*.iml
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
