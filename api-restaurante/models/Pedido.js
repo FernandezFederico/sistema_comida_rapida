@@ -24,7 +24,7 @@ const valoracionSchema = new mongoose.Schema(
 // Esquema de un pedido
 const pedidoSchema = new mongoose.Schema({
   numero_pedido: { type: String, required: true, unique: true },
-  // 0 = Recibido / Cocina ; 1 = Preparación ; 2 = Listo ; 3 = Entregado
+  // 0 = Recibido/Cocina - 1 = Preparación - 2 = Listo - 3 = Entregado
   estado: { type: Number, enum: [0, 1, 2, 3], required: true, default: 0 },
   historial_estados: {
     type: [{ estado: Number, fecha: Date }],

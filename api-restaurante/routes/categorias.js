@@ -1,4 +1,4 @@
-//Importamos Express y creamos un router
+// Importamos Express y creamos un router
 const express = require("express");
 const router = express.Router();
 
@@ -10,8 +10,8 @@ const mysql = require("../config/mysql");
 router.get("/", async (req, res) => {
   try {
     // Lanzamos la consulta SQL
-    // db.query devuelve un array [filas, metadatos]
-    // guardamos el array entero en "respuesta" y nos quedamos con la posición 0 (las filas)
+    // db.query devuelve un array [filas, datos]
+    // guardamos el array entero en "respuesta" y nos sacamos las filas (posición 0)
     const respuesta = await mysql.db.query("SELECT * FROM categorias");
     const filas = respuesta[0];
 
