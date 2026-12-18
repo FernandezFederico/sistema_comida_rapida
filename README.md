@@ -25,7 +25,10 @@ sistema-comida-rapida/
 
 ```bash
 cd api-restaurante
-cp .env.example .env   # completar con los datos reales de conexión
+# crear un archivo .env con estos valores (no se sube a git):
+#   PORT=6080
+#   DB_HOST=...   DB_PORT=3306   BD_USER=...   DB_PASSWORD=...   DB_NAME=...
+#   MONGO_URI=mongodb://host:27017/base
 npm install
 npm run dev             # o: npm start
 ```
