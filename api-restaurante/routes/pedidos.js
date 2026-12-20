@@ -59,7 +59,9 @@ router.get("/estadisticas", async (req, res) => {
 // Crear un pedido
 router.post("/", async (req, res) => {
   try {
+    // array con producto_id, cantidad de c/productos
     const itemsCliente = req.body.productos;
+    //console.log("Pedido envaido", req.body);
 
     // Validamos que cliente mande productos en el pedido
     if (!Array.isArray(itemsCliente) || itemsCliente.length === 0) {
@@ -71,18 +73,27 @@ router.post("/", async (req, res) => {
     // Obtenemos los id de los productos
     const ids = itemsCliente.map((item) => item.producto_id);
 
-    // Consulta sql usando los id
+    // Consulta sql usando los id devuelve array de productos desde la db
     const [productosMySQL] = await mysql.query(
-      "SELECT id, nombre, precio FROM productos WHERE id IN (?)",
+      "SELECT id, nombre, precio, tiempo_estimado_min FROM productos WHERE id IN (?)",
       [ids],
     );
 
-    // Lista con precios y total
+    // Precios total del pedido
     let precioTotalCalculado = 0;
+    // Tiempo estimado desde sql
+    let tiempoEstimadoMin = 0;
+    // Metodo de pago
+    const metodoPago = req.body.metodo_pago;
+    //console.log("Metod de pago: ", metodoPago);
+
+    // Array de productos pedidos (con id, nombre precio y cantidad)
     const productosPedidos = [];
 
     for (const item of itemsCliente) {
-      const productoDB = productosMySQL.find((p) => p.id == item.producto_id);
+      const productoDB = productosMySQL.find(
+        (producto) => producto.id == item.producto_id,
+      );
 
       if (!productoDB) {
         return res.status(404).json({
@@ -90,28 +101,60 @@ router.post("/", async (req, res) => {
         });
       }
 
-      const cantidad = Number(item.cantidad) || 1;
-      const precioReal = Number(productoDB.precio);
+      // cantidad desde item
+      const cantidad = Number(item.cantidad);
+      if (!Number.isInteger(cantidad) || cantidad < 1) {
+        return res
+          .status(400)
+          .json({ error: "cantidad inválida, debe ser un entero >= 1" });
+      }
 
-      precioTotalCalculado += precioReal * cantidad;
+      // tiempo estimado total
+      if (tiempoEstimadoMin < productoDB.tiempo_estimado_min) {
+        tiempoEstimadoMin = productoDB.tiempo_estimado_min;
+      }
 
+      // precio desde bd sql
+      const precio = Number(productoDB.precio);
+      // precio de total del pedido
+      precioTotalCalculado += precio * cantidad;
+
+      // representa array de lineaProductoSchema
       productosPedidos.push({
         producto_id: productoDB.id.toString(),
         nombre: productoDB.nombre,
-        precio: precioReal,
+        precio: precio,
         cantidad: cantidad,
       });
     }
 
-    // Guardamos en MongoDB
+    if (
+      metodoPago != "efectivo" &&
+      metodoPago != "tarjeta" &&
+      metodoPago != "qr"
+    ) {
+      return res
+        .status(400)
+        .json({ error: "método de pago inválido: use efectivo, tarjeta o qr" });
+    }
+
+    // *** representa un pedidoScrema
     const nuevoPedido = new Pedido({
       numero_pedido: Date.now().toString(),
-      fecha_creacion: new Date(),
       estado: 0,
+      historial_estados: [
+        {
+          estado: 0,
+          fecha: Date.now(),
+        },
+      ],
+      metodo_pago: metodoPago,
       precio_total: Number(precioTotalCalculado.toFixed(2)),
+      tiempo_estimado_min: tiempoEstimadoMin,
       productos: productosPedidos,
     });
 
+    //console.log("PEDIDO A DB: ",nuevoPedido)
     const pedidoGuardado = await nuevoPedido.save();
 
     res.status(201).json({
@@ -120,7 +163,10 @@ router.post("/", async (req, res) => {
     });
   } catch (error) {
     console.error("Error al crear pedido:", error.message);
-    res.status(400).json({ error: error.message });
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ error: error.message });
+    }
+    res.status(500).json({ error: "Error interno al crear el pedido" });
   }
 });
 
