@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const Pedido = require("../models/Pedido");
+const valoracionDePedido = require("../models/Valoracion");
 const mysql = require("../config/mysql").db;
 
 // Estadisticas
@@ -138,7 +139,7 @@ router.post("/", async (req, res) => {
         .json({ error: "método de pago inválido: use efectivo, tarjeta o qr" });
     }
 
-    // *** representa un pedidoScrema
+    // representa un pedidoScrema
     const nuevoPedido = new Pedido({
       numero_pedido: Date.now().toString(),
       estado: 0,
@@ -155,6 +156,8 @@ router.post("/", async (req, res) => {
     });
 
     //console.log("PEDIDO A DB: ",nuevoPedido)
+
+    // Guardar pedido en mongoDB
     const pedidoGuardado = await nuevoPedido.save();
 
     res.status(201).json({
@@ -208,20 +211,38 @@ router.patch("/:id/estado", async (req, res) => {
     const id = req.params.id;
     // Sacamos el estado del body de la petición (JSON)
     const nuevoEstado = req.body.estado;
+    // Definimos la fecha en entrega
+    let fechaEntrega = null;
+
+    // Verificamos si el estado es correcto
     if (nuevoEstado < 0 || nuevoEstado > 3) {
       return res.status(400).json({
         error: "Estado incorrecto, debe ser un numero de 0 a 3",
       });
     }
+
+    if (nuevoEstado === 3) {
+      fechaEntrega = Date.now();
+    }
+
     // Buscamos pedido con id y actualizamos
     //{new: true} devuelve el estado luego de actualizar (por defecto devolvería antes de actualizar)
     const pedidoActualizado = await Pedido.findByIdAndUpdate(
       id,
-      { estado: nuevoEstado },
+      {
+        $set: { estado: nuevoEstado, fecha_entrega: fechaEntrega },
+        $push: {
+          historial_estados: {
+            estado: nuevoEstado,
+            fecha: Date.now(),
+          },
+        },
+      },
       { new: true },
     );
+
     if (!pedidoActualizado) {
-      res.status(400).json({ error: "No se encontró pedido" });
+      res.status(404).json({ error: "No se encontró pedido" });
     } else {
       res.json({
         mensaje: "Estado actualizado",
@@ -230,7 +251,57 @@ router.patch("/:id/estado", async (req, res) => {
     }
   } catch (error) {
     console.error("Error en actualizar pedido", error.message);
-    res.status(400).json({ error: error.message });
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Agregar valoración al pedido
+router.patch("/:id/valoracion", async (req, res) => {
+  try {
+    // Sacamos el id por parámetro de la url
+    const id = req.params.id;
+    // Sacamos el estado desde el body de la petición enviada desde cliente
+    const valoracion = req.body.valoracion;
+    const comentario = req.body.comentario || "";
+
+    // Traemos el estado desde base de datos
+    const pedido = await Pedido.findById(id, "estado");
+
+    console.log("ID: ", id);
+    console.log("Estado: ", pedido.estado);
+    console.log("valoracion: ", valoracion);
+    console.log("comentario: ", comentario);
+
+    if (!pedido) {
+      //console.log("No existe pedido");
+      return res.status(404).json({ error: "No existe pedido" });
+    }
+
+    if (!Number.isInteger(valoracion) || valoracion < 1 || valoracion > 5) {
+      return res
+        .status(400)
+        .json({ error: "Debe ser un número entero entre 1 y 5!!!" });
+    }
+
+    if (pedido.estado !== 3) {
+      return res.status(409).json({
+        error: "El pedido aun no ha sido entregado. Aguarde para calificar",
+      });
+    }
+
+    pedido.valoracion = {
+      puntuacion: valoracion,
+      comentario: comentario,
+      fecha_valoracion: new Date(),
+    };
+
+    const pedidoGuardado = await pedido.save();
+
+    res.json({ mensaje: "Valoración registrada", data: pedidoGuardado });
+
+  } catch (error) {
+    //console.log("Error en la valoración del pedido", error.message);
+    res.status(500).json({ error: "Error interno al valorar el pedido" });
   }
 });
 
