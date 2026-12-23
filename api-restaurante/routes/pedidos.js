@@ -2,7 +2,6 @@ const express = require("express");
 const router = express.Router();
 
 const Pedido = require("../models/Pedido");
-const valoracionDePedido = require("../models/Valoracion");
 const mysql = require("../config/mysql").db;
 
 // Estadisticas
@@ -211,35 +210,35 @@ router.patch("/:id/estado", async (req, res) => {
     const id = req.params.id;
     // Sacamos el estado del body de la petición (JSON)
     const nuevoEstado = req.body.estado;
-    // Definimos la fecha en entrega
-    let fechaEntrega = null;
 
-    // Verificamos si el estado es correcto
-    if (nuevoEstado < 0 || nuevoEstado > 3) {
+    // Verificamos que sea un entero entre 0 y 3 (undefined y strings no pasan)
+    if (!Number.isInteger(nuevoEstado) || nuevoEstado < 0 || nuevoEstado > 3) {
       return res.status(400).json({
         error: "Estado incorrecto, debe ser un numero de 0 a 3",
       });
     }
 
+    // Preparamos la actualización: siempre estado + fecha_actualizacion + historial
+    const cambio = {
+      $set: { estado: nuevoEstado, fecha_actualizacion: new Date() },
+      $push: {
+        historial_estados: {
+          estado: nuevoEstado,
+          fecha: new Date(),
+        },
+      },
+    };
+
+    // La fecha de entrega solo se pone (y nunca se borra) al pasar a estado 3
     if (nuevoEstado === 3) {
-      fechaEntrega = Date.now();
+      cambio.$set.fecha_entrega = new Date();
     }
 
     // Buscamos pedido con id y actualizamos
     //{new: true} devuelve el estado luego de actualizar (por defecto devolvería antes de actualizar)
-    const pedidoActualizado = await Pedido.findByIdAndUpdate(
-      id,
-      {
-        $set: { estado: nuevoEstado, fecha_entrega: fechaEntrega },
-        $push: {
-          historial_estados: {
-            estado: nuevoEstado,
-            fecha: Date.now(),
-          },
-        },
-      },
-      { new: true },
-    );
+    const pedidoActualizado = await Pedido.findByIdAndUpdate(id, cambio, {
+      new: true,
+    });
 
     if (!pedidoActualizado) {
       res.status(404).json({ error: "No se encontró pedido" });
@@ -264,18 +263,18 @@ router.patch("/:id/valoracion", async (req, res) => {
     const valoracion = req.body.valoracion;
     const comentario = req.body.comentario || "";
 
-    // Traemos el estado desde base de datos
+    // Traemos el pedido desde base de datos
     const pedido = await Pedido.findById(id, "estado");
+
+    // Primero comprobamos que existe (si no, no tocamos pedido.estado)
+    if (!pedido) {
+      return res.status(404).json({ error: "No existe pedido" });
+    }
 
     console.log("ID: ", id);
     console.log("Estado: ", pedido.estado);
     console.log("valoracion: ", valoracion);
     console.log("comentario: ", comentario);
-
-    if (!pedido) {
-      //console.log("No existe pedido");
-      return res.status(404).json({ error: "No existe pedido" });
-    }
 
     if (!Number.isInteger(valoracion) || valoracion < 1 || valoracion > 5) {
       return res
