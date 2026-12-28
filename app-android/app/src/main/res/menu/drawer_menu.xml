@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/loginFragment"
+            android:icon="@android:drawable/ic_menu_sort_by_size"
+            android:title="Iniciar Sesión" />
+        <item
+            android:id="@+id/productosFragment"
+            android:icon="@android:drawable/ic_menu_today"
+            android:title="Productos" />
+        <item
+            android:id="@+id/pedidoFragment"
+            android:icon="@android:drawable/btn_star_big_off"
+            android:title="Pedido" />
+        <item
+            android:id="@+id/pagoFragment"
+            android:icon="@android:drawable/stat_notify_sdcard_usb"
+            android:title="Seleccionar Pago" />
+        <item
+            android:id="@+id/confirmacionFragment"
+            android:icon="@android:drawable/stat_notify_sdcard_usb"
+            android:title="Confirmacón" />
+    </group>
+</menu>
