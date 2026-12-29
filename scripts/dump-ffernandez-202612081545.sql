@@ -1,9 +1,8 @@
-/*M!999999\- enable the sandbox mode */ 
 -- MariaDB dump 10.20-13.1.2-MariaDB, for Linux (x86_64)
 --
--- Host: localhost    Database: ffernandez
+-- Host: dam2.colexio-karbo.com    Database: ffernandez
 -- ------------------------------------------------------
--- Server version	13.1.2-MariaDB
+-- Server version	10.11.14-MariaDB-0ubuntu0.24.04.1
 
 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT;
 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS;
@@ -64,6 +63,7 @@ CREATE TABLE `productos` (
   `disponible` tinyint(1) NOT NULL DEFAULT 1,
   `tiempo_estimado_min` int(11) NOT NULL DEFAULT 5,
   `descripcion` varchar(200) DEFAULT NULL,
+  `imagen` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_productos_categoria` (`categoria_id`),
   CONSTRAINT `fk_productos_categoria` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`) ON UPDATE CASCADE
@@ -78,21 +78,17 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `productos` WRITE;
 ALTER TABLE `productos` DISABLE KEYS;
 INSERT INTO `productos` VALUES
-(1,'Burger BBQ Bacon',1,11.00,1,12,'Doble carne, bacon crujiente, cebolla caramelizada y salsa BBQ'),
-(2,'Burger Veggie',1,9.50,1,9,'Medallón de garbanzos y espinacas con aguacate'),
-(3,'Patatas Bravas',2,4.50,1,6,'Patatas caseras con salsa brava y alioli'),
-(4,'Aros de Cebolla',2,5.00,1,5,'8 unidades crujientes con salsa ranchera'),
-(5,'Refresco Cola 33cl',3,2.20,1,1,'Lata fría'),
-(6,'Agua Mineral 50cl',3,1.80,1,1,'Botella sin gas'),
-(7,'Helado de Crema',4,4.80,1,2,'Helado de crema sabor vainilla');
+(1,'Burger BBQ Bacon',1,11.00,1,12,'Doble carne, bacon crujiente, cebolla caramelizada y salsa BBQ','burger-bbq.webp'),
+(2,'Burger Veggie',1,9.50,1,9,'Medallón de garbanzos y espinacas con aguacate','burger-veggie.webp'),
+(3,'Patatas Bravas',2,4.50,1,6,'Patatas caseras con salsa brava y alioli','patatas-bravas.webp'),
+(4,'Aros de Cebolla',2,5.00,1,5,'8 unidades crujientes con salsa ranchera','aros-cebolla.webp'),
+(5,'Refresco Cola 33cl',3,2.20,1,1,'Lata fría','refresco-cola.webp'),
+(6,'Agua Mineral 50cl',3,1.80,1,1,'Botella sin gas','agua-mineral.webp'),
+(7,'Helado de Crema',4,4.80,1,2,'Helado de crema sabor vainilla','helado-crema.webp');
 ALTER TABLE `productos` ENABLE KEYS;
 UNLOCK TABLES;
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
-
---
--- Dumping routines for database 'ffernandez'
---
 SET TIME_ZONE=@OLD_TIME_ZONE;
 
 SET SQL_MODE=@OLD_SQL_MODE;
@@ -103,4 +99,4 @@ SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-08 15:45:02
+-- Dump completed on 2026-12-29 20:04:24
