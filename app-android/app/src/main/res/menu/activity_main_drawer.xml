@@ -2,24 +2,24 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <group android:checkableBehavior="single">
         <item
-            android:id="@+id/loginFragment"
+            android:id="@+id/nav_login"
             android:icon="@android:drawable/ic_menu_sort_by_size"
             android:title="Iniciar Sesión" />
         <item
-            android:id="@+id/productosFragment"
+            android:id="@+id/nav_productos"
             android:icon="@android:drawable/ic_menu_today"
             android:title="Productos" />
         <item
-            android:id="@+id/pedidoFragment"
+            android:id="@+id/nav_pedido"
             android:icon="@android:drawable/btn_star_big_off"
             android:title="Pedido" />
         <item
-            android:id="@+id/pagoFragment"
+            android:id="@+id/nav_pago"
             android:icon="@android:drawable/stat_notify_sdcard_usb"
-            android:title="Seleccionar Pago" />
+            android:title="Seleccionar Metodo de Pago" />
         <item
-            android:id="@+id/confirmacionFragment"
+            android:id="@+id/nav_confirmacion"
             android:icon="@android:drawable/stat_notify_sdcard_usb"
-            android:title="Confirmacón" />
+            android:title="Confirmación" />
     </group>
 </menu>

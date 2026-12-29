@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@+id/nav_login">
+
+    <fragment
+        android:id="@+id/nav_login"
+        android:name="com.example.comidarapida.LoginFragment"
+        android:label="Iniciar Sesión"
+        tools:layout="@layout/fragment_login">
+        <action
+            android:id="@+id/action_nav_login_to_nav_productos"
+            app:destination="@id/nav_productos"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right"
+            app:popUpTo="@id/nav_login"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_productos"
+        android:name="com.example.comidarapida.ProductosFragment"
+        android:label="Productos"
+        tools:layout="@layout/fragment_productos">
+        <action
+            android:id="@+id/action_nav_productos_to_nav_pedido"
+            app:destination="@id/nav_pedido"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_pedido"
+        android:name="com.example.comidarapida.PedidoFragment"
+        android:label="Pedido"
+        tools:layout="@layout/fragment_pedido" >
+        <action
+            android:id="@+id/action_nav_pedido_to_nav_pago"
+            app:destination="@id/nav_pago"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_pago"
+        android:name="com.example.comidarapida.PagoFragment"
+        android:label="Seleccionar Pago"
+        tools:layout="@layout/fragment_pago" >
+        <action
+            android:id="@+id/action_nav_pago_to_nav_confirmacion"
+            app:destination="@id/nav_confirmacion"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_confirmacion"
+        android:name="com.example.comidarapida.ConfirmacionFragment"
+        android:label="Confirmación"
+        tools:layout="@layout/fragment_confirmacion" />
+</navigation>

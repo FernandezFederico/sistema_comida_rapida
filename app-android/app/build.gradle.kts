@@ -36,6 +36,7 @@ dependencies {
     implementation("androidx.navigation:navigation-fragment:2.10.2")
     implementation("androidx.navigation:navigation-ui:2.10.2")
     implementation("com.github.bumptech.glide:glide:5.0.10")
+    implementation(libs.fragment)
     implementation(libs.volley)
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
